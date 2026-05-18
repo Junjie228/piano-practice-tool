@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>钢琴键盘练习工具</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #1a1f2e;
+      --surface: #242b3d;
+      --surface2: #2e3750;
+      --text: #e8eaf0;
+      --text-muted: #8892a4;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --white-key: #f5f0e8;
+      --white-key-hover: #ddeeff;
+      --white-key-active: #93c5fd;
+      --black-key: #1e2230;
+      --black-key-hover: #2d3a5c;
+      --black-key-active: #1d4ed8;
+      --border: #3a4460;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+      gap: 24px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      max-width: 700px;
+    }
+    header h1 {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #93c5fd, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* Chord section */
+    .chord-section {
+      width: 100%;
+      max-width: 800px;
+    }
+    .chord-section h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .chord-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chord-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      cursor: pointer;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 100px;
+    }
+    .chord-btn span.chord-name { font-size: 1rem; }
+    .chord-btn span.chord-notes { font-size: 0.72rem; color: var(--text-muted); font-weight: 400; }
+    .chord-btn:hover {
+      background: var(--surface2);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .chord-btn:active { transform: translateY(0); }
+    .chord-btn.playing {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .chord-btn.playing .chord-notes { color: rgba(255,255,255,0.7); }
+
+    /* Piano wrapper */
+    .piano-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      padding: 20px 0 12px;
+      scrollbar-color: var(--border) var(--surface);
+      scrollbar-width: thin;
+      /* scroll to C4 on load */
+    }
+    .piano-wrapper::-webkit-scrollbar { height: 6px; }
+    .piano-wrapper::-webkit-scrollbar-track { background: var(--surface); border-radius: 3px; }
+    .piano-wrapper::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .piano {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      height: 180px;
+      width: max-content;
+      margin: 0 auto;
+      user-select: none;
+    }
+
+    /* White keys */
+    .key-white {
+      position: relative;
+      width: 36px;
+      height: 180px;
+      background: var(--white-key);
+      border: 1px solid #bbb;
+      border-top: none;
+      border-radius: 0 0 5px 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 8px;
+      gap: 2px;
+      transition: background 0.08s;
+      flex-shrink: 0;
+      box-shadow: 1px 3px 4px rgba(0,0,0,0.35);
+      z-index: 1;
+    }
+    .key-white:hover { background: var(--white-key-hover); }
+    .key-white.active { background: var(--white-key-active); }
+
+    .key-white .note-name {
+      font-size: 9px;
+      font-weight: 700;
+      color: #444;
+      line-height: 1;
+    }
+    .key-white .solfege {
+      font-size: 8px;
+      color: #888;
+      line-height: 1;
+    }
+    .key-white .kb-hint {
+      font-size: 8px;
+      color: var(--accent);
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* Black keys */
+    .key-black {
+      position: absolute;
+      width: 22px;
+      height: 112px;
+      background: var(--black-key);
+      border-radius: 0 0 4px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 6px;
+      gap: 2px;
+      z-index: 2;
+      transition: background 0.08s;
+      box-shadow: 2px 4px 6px rgba(0,0,0,0.6);
+    }
+    .key-black:hover { background: var(--black-key-hover); }
+    .key-black.active { background: var(--black-key-active); }
+
+    .key-black .note-name {
+      font-size: 7.5px;
+      font-weight: 700;
+      color: #aaa;
+      line-height: 1;
+    }
+    .key-black .solfege {
+      font-size: 7px;
+      color: #666;
+      line-height: 1;
+    }
+    .key-black .kb-hint {
+      font-size: 7.5px;
+      color: #60a5fa;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* Keyboard map */
+    .kb-map-section {
+      width: 100%;
+      max-width: 800px;
+    }
+    .kb-map-section h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .kb-map {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .kb-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kb-key {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      font-family: monospace;
+      color: var(--accent);
+      min-width: 26px;
+      text-align: center;
+    }
+    .kb-note { color: var(--text-muted); }
+
+    footer {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .key-white { width: 28px; height: 140px; }
+      .key-black { width: 17px; height: 88px; }
+      .key-white .note-name { font-size: 7.5px; }
+      .key-white .solfege, .key-white .kb-hint { font-size: 6.5px; }
+      .key-black .note-name, .key-black .solfege, .key-black .kb-hint { font-size: 6px; }
+      .piano { height: 140px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎹 钢琴键盘练习工具</h1>
+  <p>点击琴键或使用键盘按键演奏，支持和弦一键播放。键盘按键映射至中央八度区域（C4–B4）。</p>
+</header>
+
+<!-- Chord buttons -->
+<section class="chord-section">
+  <h2>常用和弦</h2>
+  <div class="chord-buttons" id="chordButtons"></div>
+</section>
+
+<!-- Piano keyboard -->
+<div class="piano-wrapper" id="pianoWrapper">
+  <div class="piano" id="piano"></div>
+</div>
+
+<!-- Keyboard map -->
+<section class="kb-map-section">
+  <h2>键盘快捷键映射</h2>
+  <div class="kb-map" id="kbMap"></div>
+</section>
+
+<footer>Web Audio API · 88键标准钢琴 · A4 = 440 Hz</footer>
+
+<script>
+// ─────────────────────────────────────────────
+// CONSTANTS & DATA
+// ─────────────────────────────────────────────
+
+// Solfege for each pitch class (0=C)
+const SOLFEGE = ['do','','re','','mi','fa','','sol','','la','','si'];
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+// Display note name with sharp symbol
+function noteName(midi) {
+  const pc = midi % 12;
+  const oct = Math.floor(midi / 12) - 1;
+  return NOTE_NAMES[pc] + oct;
+}
+
+// 88 keys: A0=21, C8=108
+const FIRST_MIDI = 21;
+const LAST_MIDI  = 108;
+
+// Black key pitch classes
+const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
+
+// Keyboard mapping: key -> midi note
+// Maps A-Z to notes starting from C3
+const KB_MAP_KEYS = 'AWSEDFTGYHUJKOLP;\'ZXCVBNM,./'.split('');
+const KB_START_MIDI = 48; // C3
+
+const keyToMidi = {};
+KB_MAP_KEYS.forEach((k, i) => {
+  keyToMidi[k] = KB_START_MIDI + i;
+});
+
+// Chords
+const CHORDS = [
+  { name: 'C',  label: 'C 大三和弦', notes: [60, 64, 67] },
+  { name: 'G',  label: 'G 大三和弦', notes: [67, 71, 74] },
+  { name: 'Am', label: 'Am 小三和弦', notes: [69, 72, 76] },
+  { name: 'F',  label: 'F 大三和弦', notes: [65, 69, 72] },
+];
+
+// ─────────────────────────────────────────────
+// AUDIO ENGINE
+// ─────────────────────────────────────────────
+
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+// Frequency from MIDI note: f = 440 * 2^((n - 69) / 12)
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+// Play a single note with gain envelope
+function playNote(midi, duration = 1.2) {
+  const ctx = getAudioCtx();
+  const freq = midiToFreq(midi);
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+  // Envelope: quick attack, sustain, fade out
+  gain.gain.setValueAtTime(0, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(0.45, ctx.currentTime + 0.01);
+  gain.gain.setValueAtTime(0.45, ctx.currentTime + duration * 0.6);
+  gain.gain.linearRampToValueAtTime(0, ctx.currentTime + duration);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(ctx.currentTime);
+  osc.stop(ctx.currentTime + duration);
+}
+
+// Play multiple notes simultaneously (chord)
+function playChord(midis, duration = 1.5) {
+  midis.forEach(m => playNote(m, duration));
+}
+
+// ─────────────────────────────────────────────
+// KEY ELEMENT MAP
+// ─────────────────────────────────────────────
+
+const midiToEl = {}; // midi -> DOM element
+
+// ─────────────────────────────────────────────
+// HIGHLIGHT HELPERS
+// ─────────────────────────────────────────────
+
+function highlightOn(midi) {
+  const el = midiToEl[midi];
+  if (el) el.classList.add('active');
+}
+
+function highlightOff(midi) {
+  const el = midiToEl[midi];
+  if (el) el.classList.remove('active');
+}
+
+function highlightNote(midi, duration = 800) {
+  highlightOn(midi);
+  setTimeout(() => highlightOff(midi), duration);
+}
+
+// ─────────────────────────────────────────────
+// PIANO RENDERING
+// ─────────────────────────────────────────────
+
+// Build reverse map: midi -> keyboard key label
+const midiToKbKey = {};
+Object.entries(keyToMidi).forEach(([k, m]) => { midiToKbKey[m] = k; });
+
+// White key left positions are pre-computed
+// Count white keys before a given midi
+function isBlack(midi) { return BLACK_PCS.has(midi % 12); }
+
+function buildWhiteKeyIndex() {
+  const idx = {}; // midi -> white key index (0-based)
+  let w = 0;
+  for (let m = FIRST_MIDI; m <= LAST_MIDI; m++) {
+    if (!isBlack(m)) { idx[m] = w; w++; }
+  }
+  return idx;
+}
+
+function getWhiteKeyWidth() {
+  // Use media query breakpoint to match CSS
+  return window.innerWidth <= 600 ? 28 : 36;
+}
+
+function getBlackKeyWidth() {
+  return window.innerWidth <= 600 ? 17 : 22;
+}
+
+function renderPiano() {
+  const piano = document.getElementById('piano');
+  const ww = getWhiteKeyWidth();
+  const bw = getBlackKeyWidth();
+
+  const whiteIdx = buildWhiteKeyIndex();
+
+  for (let midi = FIRST_MIDI; midi <= LAST_MIDI; midi++) {
+    const pc = midi % 12;
+    const name = noteName(midi);
+    const sol = SOLFEGE[pc];
+    const kbKey = midiToKbKey[midi] || '';
+    const black = isBlack(midi);
+
+    const el = document.createElement('div');
+    el.className = black ? 'key-black' : 'key-white';
+    el.dataset.midi = midi;
+
+    // Labels
+    const nameEl = document.createElement('span');
+    nameEl.className = 'note-name';
+    nameEl.textContent = name;
+
+    const solEl = document.createElement('span');
+    solEl.className = 'solfege';
+    solEl.textContent = sol;
+
+    el.appendChild(nameEl);
+    el.appendChild(solEl);
+
+    if (kbKey) {
+      const kbEl = document.createElement('span');
+      kbEl.className = 'kb-hint';
+      kbEl.textContent = kbKey.toUpperCase();
+      el.appendChild(kbEl);
+    }
+
+    if (black) {
+      // Find previous white key index for positioning
+      let prevWhiteIdx = -1;
+      for (let m2 = midi - 1; m2 >= FIRST_MIDI; m2--) {
+        if (!isBlack(m2)) { prevWhiteIdx = whiteIdx[m2]; break; }
+      }
+      // Center black key over the gap between prev and next white key
+      const left = prevWhiteIdx * ww + ww - Math.floor(bw / 2);
+      el.style.left = left + 'px';
+      el.style.top = '0px';
+    }
+
+    // Events
+    const trigger = () => {
+      playNote(midi);
+      highlightNote(midi, 900);
+    };
+    el.addEventListener('mousedown', e => { e.preventDefault(); trigger(); });
+    el.addEventListener('touchstart', e => { e.preventDefault(); trigger(); }, { passive: false });
+
+    piano.appendChild(el);
+    midiToEl[midi] = el;
+  }
+
+  // Set piano container width
+  const totalWhite = Object.keys(whiteIdx).length;
+  piano.style.width = (totalWhite * ww) + 'px';
+}
+
+// ─────────────────────────────────────────────
+// CHORD BUTTONS
+// ─────────────────────────────────────────────
+
+function renderChords() {
+  const container = document.getElementById('chordButtons');
+  CHORDS.forEach(chord => {
+    const btn = document.createElement('button');
+    btn.className = 'chord-btn';
+    btn.innerHTML = `
+      <span class="chord-name">${chord.label}</span>
+      <span class="chord-notes">${chord.notes.map(noteName).join(' · ')}</span>
+    `;
+    btn.addEventListener('click', () => {
+      playChord(chord.notes);
+      chord.notes.forEach(m => highlightNote(m, 1200));
+      btn.classList.add('playing');
+      setTimeout(() => btn.classList.remove('playing'), 1200);
+    });
+    container.appendChild(btn);
+  });
+}
+
+// ─────────────────────────────────────────────
+// KEYBOARD SHORTCUTS MAP
+// ─────────────────────────────────────────────
+
+function renderKbMap() {
+  const container = document.getElementById('kbMap');
+  // Only show keys that fall within our 88-key range
+  Object.entries(keyToMidi).forEach(([k, midi]) => {
+    if (midi < FIRST_MIDI || midi > LAST_MIDI) return;
+    const item = document.createElement('div');
+    item.className = 'kb-item';
+    item.innerHTML = `<span class="kb-key">${k}</span><span class="kb-note">${noteName(midi)}</span>`;
+    container.appendChild(item);
+  });
+}
+
+// ─────────────────────────────────────────────
+// KEYBOARD EVENTS
+// ─────────────────────────────────────────────
+
+const pressedKeys = new Set();
+
+document.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  const key = e.key.toUpperCase();
+  const midi = keyToMidi[key];
+  if (midi === undefined) return;
+  if (midi < FIRST_MIDI || midi > LAST_MIDI) return;
+  pressedKeys.add(key);
+  playNote(midi);
+  highlightOn(midi);
+});
+
+document.addEventListener('keyup', e => {
+  const key = e.key.toUpperCase();
+  const midi = keyToMidi[key];
+  if (midi === undefined) return;
+  pressedKeys.delete(key);
+  highlightOff(midi);
+});
+
+// ─────────────────────────────────────────────
+// SCROLL TO C4 ON LOAD
+// ─────────────────────────────────────────────
+
+function scrollToC4() {
+  const c4 = midiToEl[60];
+  if (!c4) return;
+  const wrapper = document.getElementById('pianoWrapper');
+  const pianoRect = document.getElementById('piano').getBoundingClientRect();
+  const keyRect = c4.getBoundingClientRect();
+  // Scroll so C4 is roughly in the middle of wrapper
+  wrapper.scrollLeft = c4.offsetLeft - wrapper.clientWidth / 2 + c4.offsetWidth / 2;
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+
+renderChords();
+renderPiano();
+renderKbMap();
+requestAnimationFrame(scrollToC4);
+</script>
+</body>
+</html>
