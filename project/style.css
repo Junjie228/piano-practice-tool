@@ -1,0 +1,682 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --bg-primary: #0f0f14;
+  --bg-secondary: #1a1f2e;
+  --text-primary: #e8eaf0;
+  --text-muted: #8892a4;
+  --accent: #3b82f6;
+  --white-key: #f5f0e8;
+  --white-key-hover: #ddeeff;
+  --white-key-active: #93c5fd;
+  --black-key: #1e1e1e;
+  --black-key-hover: #3a3a3a;
+  --black-key-active: #1d4ed8;
+  --border: #3a4460;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  gap: 24px;
+}
+
+body.portrait-alert {
+  justify-content: center;
+  align-items: center;
+}
+
+#app {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* Portrait mode alert */
+.portrait-alert-box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 15, 20, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.portrait-alert-content {
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.portrait-alert-content h2 {
+  font-size: 1.8rem;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #93c5fd, #60a5fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.portrait-alert-content p {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+h1 {
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #93c5fd, #60a5fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+}
+
+/* Beginner knowledge section */
+.knowledge-section {
+  width: 100%;
+  max-width: 1000px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(59, 130, 246, 0.02));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.knowledge-section h2 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.knowledge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+/* Knowledge items with interactive expand/collapse */
+.knowledge-item {
+  background: rgba(26, 31, 46, 0.5);
+  border: 1px solid rgba(58, 68, 96, 0.5);
+  border-radius: 8px;
+  padding: 12px;
+  line-height: 1.6;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.65s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity 0.5s ease-in-out,
+              background 0.65s ease-in-out,
+              border-color 0.65s ease-in-out;
+}
+
+.knowledge-item:hover {
+  background: rgba(36, 43, 64, 0.6);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.knowledge-item.module-active {
+  transform: scale(1.08);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 8px 16px rgba(59, 130, 246, 0.15);
+  z-index: 10;
+  background: rgba(36, 43, 64, 0.9);
+  border-color: var(--accent);
+}
+
+.knowledge-item.module-dimmed {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.knowledge-item h3 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.knowledge-item.module-active h3 {
+  transform: scale(1.05);
+}
+
+.knowledge-item p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.knowledge-item.module-active p {
+  transform: scale(1.03);
+}
+
+.knowledge-item ul {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-left: 16px;
+  line-height: 1.5;
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.knowledge-item.module-active ul {
+  transform: scale(1.03);
+}
+
+.knowledge-item li {
+  margin-bottom: 3px;
+}
+
+.knowledge-item.module-active li {
+  margin-bottom: 4px;
+}
+
+/* Piano container */
+.piano-container {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  max-width: 1000px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.piano-wrapper {
+  position: relative;
+  background: #000;
+  border: 2px solid #333;
+  border-radius: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 20px 0;
+  height: 240px;
+}
+
+.piano {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  height: 100%;
+  width: max-content;
+  padding: 16px;
+  background: #1a1a1a;
+}
+
+/* White keys */
+.key-white {
+  position: relative;
+  width: 50px;
+  height: 200px;
+  background: var(--white-key);
+  border: 1px solid #999;
+  border-radius: 0 0 8px 8px;
+  margin-right: 2px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 12px;
+  transition: background-color 0.08s, transform 0.05s;
+  flex-shrink: 0;
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
+  user-select: none;
+}
+
+.key-white:hover {
+  background: var(--white-key-hover);
+}
+
+.key-white.active {
+  background: var(--white-key-active);
+  transform: translateY(2px);
+}
+
+.key-white .note-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.key-white .solfege {
+  font-size: 10px;
+  color: #777;
+  font-weight: 500;
+}
+
+/* Black keys */
+.key-black {
+  position: absolute;
+  width: 32px;
+  height: 130px;
+  background: var(--black-key);
+  border: 1px solid #000;
+  border-radius: 0 0 6px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 10px;
+  z-index: 10;
+  transition: background-color 0.08s, transform 0.05s;
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.8);
+  user-select: none;
+  top: 16px;
+}
+
+.key-black:hover {
+  background: var(--black-key-hover);
+}
+
+.key-black.active {
+  background: var(--black-key-active);
+  transform: translateY(2px);
+}
+
+.key-black .note-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: #ccc;
+  margin-bottom: 2px;
+}
+
+.key-black .solfege {
+  font-size: 8px;
+  color: #999;
+  font-weight: 500;
+}
+
+/* Chord buttons section */
+.chord-section {
+  width: 100%;
+  max-width: 1000px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.chord-section h2 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.chord-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.chord-btn {
+  background: linear-gradient(135deg, #2a3f5f, #1a2a45);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  padding: 14px 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.chord-btn:hover {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, #334466, #1f3050);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.2);
+}
+
+.chord-btn:active {
+  transform: translateY(0);
+}
+
+.chord-btn.playing {
+  background: linear-gradient(135deg, var(--accent), #1d4ed8);
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+}
+
+.chord-btn span.chord-notes {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.chord-btn.playing span.chord-notes {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* More chords toggle button */
+.more-chords-btn {
+  background: linear-gradient(135deg, #2a3f5f, #1a2a45);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  padding: 14px 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  min-width: 120px;
+}
+
+.more-chords-btn:hover {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, #334466, #1f3050);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.2);
+}
+
+.more-chords-btn:active {
+  transform: translateY(0);
+}
+
+.more-chords-btn span.toggle-icon {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+
+.more-chords-btn.open span.toggle-icon {
+  transform: rotate(180deg);
+}
+
+/* Chord panel overlay */
+.chord-panel-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.chord-panel-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Chord panel */
+.chord-panel {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg-secondary);
+  border-top: 2px solid var(--border);
+  border-radius: 16px 16px 0 0;
+  padding: 20px;
+  max-height: 60vh;
+  overflow-y: auto;
+  z-index: 1000;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.chord-panel.active {
+  transform: translateY(0);
+}
+
+.chord-panel h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chord-panel .close-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1.5rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.chord-panel .close-btn:hover {
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--accent);
+}
+
+.chord-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+/* Scrollbar for panel */
+.chord-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chord-panel::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+.chord-panel::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.chord-panel::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Scrollbar styling */
+.piano-wrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.piano-wrapper::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+.piano-wrapper::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+.piano-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #2563eb;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  body {
+    padding: 16px 12px;
+    gap: 16px;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  .piano-wrapper {
+    height: 200px;
+  }
+
+  .key-white {
+    width: 38px;
+    height: 160px;
+    font-size: 0.85rem;
+  }
+
+  .key-black {
+    width: 25px;
+    height: 100px;
+    font-size: 0.75rem;
+  }
+
+  .chord-buttons {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  }
+
+  .chord-btn {
+    padding: 12px 14px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .piano-wrapper {
+    height: 160px;
+  }
+
+  .key-white {
+    width: 32px;
+    height: 140px;
+  }
+
+  .key-black {
+    width: 20px;
+    height: 88px;
+  }
+
+  .chord-buttons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .knowledge-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Landscape mode optimization */
+@media (orientation: landscape) and (max-height: 600px) {
+  body {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  h1 {
+    font-size: 1.2rem;
+    margin-bottom: 6px;
+  }
+
+  .knowledge-section {
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+
+  .knowledge-section h2 {
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+  }
+
+  .knowledge-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .knowledge-item {
+    padding: 10px;
+  }
+
+  .knowledge-item h3 {
+    font-size: 0.75rem;
+    margin-bottom: 4px;
+  }
+
+  .knowledge-item p,
+  .knowledge-item ul {
+    font-size: 0.7rem;
+  }
+
+  .piano-container {
+    padding: 16px;
+  }
+
+  .piano-wrapper {
+    height: 200px;
+    margin: 12px 0;
+  }
+
+  .key-white {
+    width: 45px;
+    height: 180px;
+  }
+
+  .key-black {
+    width: 28px;
+    height: 110px;
+  }
+
+  .chord-section {
+    padding: 16px;
+  }
+
+  .chord-section h2 {
+    margin-bottom: 12px;
+    font-size: 0.7rem;
+  }
+
+  .chord-buttons {
+    gap: 10px;
+  }
+
+  .chord-btn {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    min-width: 100px;
+  }
+}
